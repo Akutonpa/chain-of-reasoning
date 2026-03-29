@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chain of Reasoning Builder — IGCSE Economics</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #fafaf7;
+    --surface: #f2f0eb;
+    --rule: #e2ddd6;
+    --accent: #1a4a8a;
+    --accent-dim: rgba(26,74,138,0.08);
+    --green: #1a6b3c;
+    --green-bg: #edfaf2;
+    --green-border: rgba(26,107,60,0.25);
+    --amber: #b7860b;
+    --amber-bg: #fffbea;
+    --amber-border: rgba(183,134,11,0.3);
+    --red: #c0392b;
+    --red-bg: #fff5f5;
+    --muted: #7a7570;
+    --chain-blue: #2563eb;
+    --chain-blue-bg: rgba(37,99,235,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: #ddd8ce;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 28px 16px 60px;
+  }
+
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--paper);
+    box-shadow: 0 4px 48px rgba(0,0,0,0.14);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--accent);
+    padding: 22px 32px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 24px solid rgba(255,255,255,0.06);
+  }
+  .header-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 300; }
+
+  /* ── Stimulus ── */
+  .stimulus-band {
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+    padding: 16px 32px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .stimulus-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(26,74,138,0.2);
+    padding: 3px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .stimulus-text {
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  /* ── How it works ── */
+  .how-it-works {
+    background: var(--amber-bg);
+    border-bottom: 1px solid var(--amber-border);
+    padding: 12px 32px;
+    font-size: 12.5px;
+    color: #5a4000;
+    line-height: 1.6;
+  }
+  .how-it-works strong { color: var(--ink); }
+
+  /* ── Progress bar ── */
+  .progress-bar-wrap {
+    padding: 12px 32px 0;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .progress-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    min-width: 80px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-count {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  /* ── Main content ── */
+  .content { padding: 20px 32px 32px; }
+
+  /* ── Phase tabs ── */
+  .phase-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--rule);
+    margin-bottom: 22px;
+  }
+  .phase-tab {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 9px 18px;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    cursor: default;
+    transition: color 0.2s;
+  }
+  .phase-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .phase-tab.done { color: var(--green); }
+
+  /* ── Chain visualiser ── */
+  .chain-visual {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    background: var(--chain-blue-bg);
+    border: 1px solid rgba(37,99,235,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+  }
+  .chain-visual-empty {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .chain-node {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: nodeIn 0.3s ease;
+  }
+  @keyframes nodeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .chain-bubble {
+    background: var(--accent);
+    color: white;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 20px;
+    max-width: 160px;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .chain-bubble.first { background: var(--ink); }
+  .chain-bubble.last  { background: var(--green); }
+  .chain-arrow {
+    font-size: 14px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* ── Step prompt ── */
+  .step-prompt {
+    margin-bottom: 14px;
+  }
+  .step-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+  .step-question {
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 2px;
+  }
+  .step-hint {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ── Input area ── */
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .step-input {
+    flex: 1;
+    font-family: 'Barlow', sans-serif;
+    font-size: 13.5px;
+    color: var(--ink);
+    border: 1.5px solid var(--rule);
+    border-radius: 5px;
+    padding: 10px 14px;
+    outline: none;
+    background: white;
+    transition: border-color 0.2s;
+    resize: none;
+    min-height: 48px;
+  }
+  .step-input:focus { border-color: var(--accent); }
+  .step-input::placeholder { color: #bbb; }
+
+  .submit-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    align-self: flex-end;
+  }
+  .submit-btn:hover { background: #153d73; }
+  .submit-btn:disabled { background: #bbb; cursor: not-allowed; }
+
+  /* ── Tutor panel ── */
+  .tutor-panel {
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .tutor-panel.visible { display: block; animation: slideIn 0.3s ease; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .tutor-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .tutor-panel.thinking .tutor-header { background: var(--surface); color: var(--muted); }
+  .tutor-panel.feedback-good .tutor-header { background: var(--green-bg); color: var(--green); }
+  .tutor-panel.feedback-try .tutor-header { background: var(--amber-bg); color: var(--amber); }
+  .tutor-panel.feedback-no .tutor-header { background: var(--red-bg); color: var(--red); }
+
+  .tutor-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+  .tutor-panel.thinking .tutor-dot { background: var(--muted); }
+  .tutor-panel.feedback-good .tutor-dot { background: var(--green); animation: none; }
+  .tutor-panel.feedback-try .tutor-dot { background: var(--amber); animation: none; }
+  .tutor-panel.feedback-no .tutor-dot { background: var(--red); animation: none; }
+
+  .tutor-body {
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    background: white;
+    border: 1px solid var(--rule);
+    border-top: none;
+  }
+
+  /* ── Next step btn ── */
+  .next-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 9px 20px;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+  .next-btn:hover { background: #155c32; }
+  .next-btn.visible { display: inline-block; animation: slideIn 0.2s ease; }
+
+  /* ── Completed chain display ── */
+  .completed-chain {
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .completed-chain.visible { display: block; }
+  .completed-chain-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 10px;
+  }
+  .completed-chain-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .cc-step {
+    background: var(--green);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .cc-arrow { font-size: 13px; color: var(--green); }
+
+  /* ── Divider ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 20px;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--rule); }
+  .divider-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Final summary ── */
+  .final-summary {
+    display: none;
+    background: var(--accent);
+    border-radius: 8px;
+    padding: 24px 28px;
+    color: white;
+    text-align: center;
+  }
+  .final-summary.visible { display: block; animation: slideIn 0.4s ease; }
+  .final-summary h2 {
+    font-family: 'Lora', serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .final-summary p { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.6; }
+  .final-rule {
+    background: var(--green-bg);
+    border: 1.5px solid var(--green-border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    text-align: left;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .final-rule strong { color: var(--green); }
+
+  /* ── Attempt counter ── */
+  .attempt-note {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .header, .stimulus-band, .how-it-works, .content { padding-left: 18px; padding-right: 18px; }
+    .chain-bubble { max-width: 120px; font-size: 10px; }
+    .input-row { flex-direction: column; }
+    .submit-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-tag">IGCSE Economics 0455 — 8-Mark Technique</div>
+    <h1>Chain of Reasoning Builder</h1>
+    <div class="header-sub">Build both sides of the argument — step by step, with guided coaching</div>
+  </div>
+
+  <!-- Stimulus -->
+  <div class="stimulus-band">
+    <span class="stimulus-label">Question</span>
+    <p class="stimulus-text">Discuss whether or not an increase in the national minimum wage will benefit the economy.</p>
+  </div>
+
+  <!-- How it works -->
+  <div class="how-it-works">
+    <strong>How this works:</strong> You will build two chains of reasoning — one for each side of the argument.
+    For each step, type what happens next and your tutor will give you feedback.
+    The tutor will coach you without giving you the answer — you need to work it out.
+    <strong>The goal:</strong> every chain must end by naming the economic outcome (e.g. inflation, employment, AD).
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar-wrap">
+    <span class="progress-label">Progress</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-count" id="progressCount">0 / 8</span>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Phase tabs -->
+    <div class="phase-tabs">
+      <div class="phase-tab active" id="tab1">Side 1 — Workers benefit</div>
+      <div class="phase-tab" id="tab2">Side 2 — Firms are harmed</div>
+      <div class="phase-tab" id="tab3">Conclusion</div>
+    </div>
+
+    <!-- ═══ SIDE 1 ═══ -->
+    <div id="phase1">
+
+      <!-- Chain visualiser -->
+      <div class="chain-visual" id="chain1Visual">
+        <span class="chain-visual-empty">Your chain will appear here as you build it...</span>
+      </div>
+
+      <!-- Completed chain 1 (shown when done) -->
+      <div class="completed-chain" id="chain1Complete">
+        <div class="completed-chain-label">✓ Side 1 Chain Complete</div>
+        <div class="completed-chain-steps" id="chain1Steps"></div>
+      </div>
+
+      <!-- Steps for Side 1 -->
+      <div id="s1_step1" class="step-block">
+        <div class="step-prompt">
+          <div class="step-num">Side 1 · Step 1 of 4</div>
+          <div class="step-question">The government raises the national minimum wage. What is the <em>immediate</em> effect on workers?</div>
+          <div class="step-hint">Think about what changes directly in their pocket.</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s1_1" placeholder="Type your answer here..." rows="2"></textarea>
+          <button class="submit-btn" onclick="submitStep('s1',1)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s1_1"></div>
+        <div class="tutor-panel" id="tutor_s1_1">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s1_1">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s1_1"></div>
+        </div>
+        <button class="next-btn" id="next_s1_1" onclick="goNext('s1',1)">Next step →</button>
+      </div>
+
+      <div id="s1_step2" class="step-block" style="display:none">
+        <div class="step-prompt">
+          <div class="step-num">Side 1 · Step 2 of 4</div>
+          <div class="step-question">Workers now have higher wages. What do they do with that extra money?</div>
+          <div class="step-hint">Think about consumer behaviour — what do people do when they have more money?</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s1_2" placeholder="Type your answer here..." rows="2"></textarea>
+          <button class="submit-btn" onclick="submitStep('s1',2)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s1_2"></div>
+        <div class="tutor-panel" id="tutor_s1_2">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s1_2">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s1_2"></div>
+        </div>
+        <button class="next-btn" id="next_s1_2" onclick="goNext('s1',2)">Next step →</button>
+      </div>
+
+      <div id="s1_step3" class="step-block" style="display:none">
+        <div class="step-prompt">
+          <div class="step-num">Side 1 · Step 3 of 4</div>
+          <div class="step-question">Consumer spending increases. What happens to <em>aggregate demand</em> in the economy?</div>
+          <div class="step-hint">Use the correct Economics term here — this is a key piece of terminology.</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s1_3" placeholder="Type your answer here..." rows="2"></textarea>
+          <button class="submit-btn" onclick="submitStep('s1',3)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s1_3"></div>
+        <div class="tutor-panel" id="tutor_s1_3">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s1_3">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s1_3"></div>
+        </div>
+        <button class="next-btn" id="next_s1_3" onclick="goNext('s1',3)">Next step →</button>
+      </div>
+
+      <div id="s1_step4" class="step-block" style="display:none">
+        <div class="step-prompt">
+          <div class="step-num">Side 1 · Step 4 of 4 — THE FINAL LINK</div>
+          <div class="step-question">Aggregate demand rises. What is the economic <em>outcome</em> that this causes — and what does that mean for the question about whether this benefits the economy?</div>
+          <div class="step-hint">This is the step most students skip. Name the specific economic outcome and link it back to the question.</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s1_4" placeholder="Type your answer here..." rows="2"></textarea>
+          <button class="submit-btn" onclick="submitStep('s1',4)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s1_4"></div>
+        <div class="tutor-panel" id="tutor_s1_4">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s1_4">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s1_4"></div>
+        </div>
+        <button class="next-btn" id="next_s1_4" onclick="startPhase2()">Build Side 2 →</button>
+      </div>
+
+    </div><!-- /phase1 -->
+
+    <!-- ═══ SIDE 2 ═══ -->
+    <div id="phase2" style="display:none">
+
+      <div class="section-divider">
+        <div class="divider-line"></div>
+        <span class="divider-label">Now build the other side</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="chain-visual" id="chain2Visual">
+        <span class="chain-visual-empty">Your chain will appear here as you build it...</span>
+      </div>
+
+      <div class="completed-chain" id="chain2Complete">
+        <div class="completed-chain-label">✓ Side 2 Chain Complete</div>
+        <div class="completed-chain-steps" id="chain2Steps"></div>
+      </div>
+
+      <div id="s2_step1" class="step-block">
+        <div class="step-prompt">
+          <div class="step-num">Side 2 · Step 1 of 4</div>
+          <div class="step-question">The minimum wage rises. From a firm's perspective, what changes immediately?</div>
+          <div class="step-hint">Think about what firms have to pay — and what category of cost this falls into.</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s2_1" placeholder="Type your answer here..." rows="2"></textarea>
+          <button class="submit-btn" onclick="submitStep('s2',1)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s2_1"></div>
+        <div class="tutor-panel" id="tutor_s2_1">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s2_1">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s2_1"></div>
+        </div>
+        <button class="next-btn" id="next_s2_1" onclick="goNext('s2',1)">Next step →</button>
+      </div>
+
+      <div id="s2_step2" class="step-block" style="display:none">
+        <div class="step-prompt">
+          <div class="step-num">Side 2 · Step 2 of 4</div>
+          <div class="step-question">Labour costs have risen. What will firms do in response to protect their profit margins?</div>
+          <div class="step-hint">Firms have two options here. Think about what most businesses would do when their costs go up.</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s2_2" placeholder="Type your answer here..." rows="2"></textarea>
+          <button class="submit-btn" onclick="submitStep('s2',2)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s2_2"></div>
+        <div class="tutor-panel" id="tutor_s2_2">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s2_2">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s2_2"></div>
+        </div>
+        <button class="next-btn" id="next_s2_2" onclick="goNext('s2',2)">Next step →</button>
+      </div>
+
+      <div id="s2_step3" class="step-block" style="display:none">
+        <div class="step-prompt">
+          <div class="step-num">Side 2 · Step 3 of 4</div>
+          <div class="step-question">Firms raise their prices. What happens to the general price level across the economy?</div>
+          <div class="step-hint">Think about what happens when many firms all do this at the same time.</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s2_3" placeholder="Type your answer here..." rows="2"></textarea>
+          <button class="submit-btn" onclick="submitStep('s2',3)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s2_3"></div>
+        <div class="tutor-panel" id="tutor_s2_3">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s2_3">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s2_3"></div>
+        </div>
+        <button class="next-btn" id="next_s2_3" onclick="goNext('s2',3)">Next step →</button>
+      </div>
+
+      <div id="s2_step4" class="step-block" style="display:none">
+        <div class="step-prompt">
+          <div class="step-num">Side 2 · Step 4 of 4 — THE FINAL LINK</div>
+          <div class="step-question">Prices have risen. What specific type of inflation does this represent — and does this support or contradict the idea that a minimum wage increase benefits the economy?</div>
+          <div class="step-hint">Name the exact type of inflation. This is the step that answers the question in the exam.</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s2_4" placeholder="Type your answer here..." rows="2"></textarea>
+          <button class="submit-btn" onclick="submitStep('s2',4)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s2_4"></div>
+        <div class="tutor-panel" id="tutor_s2_4">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s2_4">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s2_4"></div>
+        </div>
+        <button class="next-btn" id="next_s2_4" onclick="startPhase3()">Write conclusion →</button>
+      </div>
+
+    </div><!-- /phase2 -->
+
+    <!-- ═══ CONCLUSION ═══ -->
+    <div id="phase3" style="display:none">
+
+      <div class="section-divider">
+        <div class="divider-line"></div>
+        <span class="divider-label">Final step — write your conclusion</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <div id="s3_step1" class="step-block">
+        <div class="step-prompt">
+          <div class="step-num">Conclusion</div>
+          <div class="step-question">Now write a one or two sentence conclusion. It must: reference both sides, make a clear overall judgement, and give a reason for that judgement.</div>
+          <div class="step-hint">Use the structure: "Overall... because... however this depends on..."</div>
+        </div>
+        <div class="input-row">
+          <textarea class="step-input" id="input_s3_1" placeholder="Write your conclusion here..." rows="3"></textarea>
+          <button class="submit-btn" onclick="submitStep('s3',1)">Check →</button>
+        </div>
+        <div class="attempt-note" id="attempts_s3_1"></div>
+        <div class="tutor-panel" id="tutor_s3_1">
+          <div class="tutor-header"><div class="tutor-dot"></div><span id="tutorLabel_s3_1">Checking...</span></div>
+          <div class="tutor-body" id="tutorBody_s3_1"></div>
+        </div>
+        <button class="next-btn" id="next_s3_1" onclick="showFinal()">See summary →</button>
+      </div>
+
+    </div><!-- /phase3 -->
+
+    <!-- Final summary -->
+    <div class="final-summary" id="finalSummary">
+      <h2>Both chains complete ✓</h2>
+      <p>You have successfully built a demand-side chain and a supply-side chain with the final economic outcome named in both. This is exactly what the examiner is looking for in the top band.</p>
+      <div class="final-rule">
+        <strong>The rule to remember:</strong> Every chain must end by naming the economic outcome — demand-pull inflation, cost-push inflation, a rise/fall in employment, or a shift in aggregate demand. If you stop one step before this, the chain has not answered the question.
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /page -->
+
+<script>
+const API_KEY = ""; // Handled by Claude.ai proxy
+
+// ── State ──────────────────────────────────────────────────────────────────
+const state = {
+  chain1: [], // steps added to chain 1
+  chain2: [], // steps added to chain 2
+  attempts: {}, // track attempts per step
+  stepsComplete: 0,
+  totalSteps: 9, // 4 + 4 + 1
+};
+
+// Starting nodes for each chain
+const CHAIN1_START = "Minimum wage rises";
+const CHAIN2_START = "Minimum wage rises";
+
+// ── Progress ───────────────────────────────────────────────────────────────
+function updateProgress() {
+  const pct = (state.stepsComplete / state.totalSteps) * 100;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressCount").textContent = state.stepsComplete + " / " + state.totalSteps;
+}
+
+// ── Chain visualiser ───────────────────────────────────────────────────────
+function renderChain(chainNum, steps, startLabel) {
+  const el = document.getElementById("chain" + chainNum + "Visual");
+  if (steps.length === 0) {
+    el.innerHTML = '<span class="chain-visual-empty">Your chain will appear here as you build it...</span>';
+    return;
+  }
+  let html = `<div class="chain-node"><div class="chain-bubble first">${startLabel}</div></div>`;
+  steps.forEach((step, i) => {
+    const isLast = i === steps.length - 1 && steps.length === 4;
+    html += `<span class="chain-arrow">→</span>
+             <div class="chain-node"><div class="chain-bubble ${isLast ? 'last' : ''}">${step}</div></div>`;
+  });
+  el.innerHTML = html;
+}
+
+function renderCompletedChain(chainNum, steps, startLabel) {
+  const container = document.getElementById("chain" + chainNum + "Steps");
+  let html = `<div class="cc-step">${startLabel}</div>`;
+  steps.forEach(s => {
+    html += `<span class="cc-arrow">→</span><div class="cc-step">${s}</div>`;
+  });
+  container.innerHTML = html;
+  document.getElementById("chain" + chainNum + "Complete").classList.add("visible");
+}
+
+// ── Tutor API call ─────────────────────────────────────────────────────────
+async function callTutor(side, stepNum, userAnswer, chainSoFar) {
+  const sideLabel = side === "s1" ? "Side 1 (how minimum wage benefits workers / demand side)"
+                  : side === "s2" ? "Side 2 (how minimum wage harms firms / supply/cost side)"
+                  : "Conclusion";
+
+  const stepDescriptions = {
+    s1: ["immediate effect on workers (higher wages / more disposable income)",
+         "what workers do with higher wages (increase consumer spending)",
+         "what higher consumer spending does to aggregate demand (AD rises)",
+         "the final economic outcome — economic growth, employment rises, demand-pull inflation may rise — linked back to whether this benefits the economy"],
+    s2: ["immediate effect on firms (labour costs / wage costs rise)",
+         "how firms respond to higher costs (raise prices or reduce staff)",
+         "what happens to general price level (prices rise across economy)",
+         "the specific type of inflation this represents (cost-push inflation) and whether this contradicts the benefit claim"],
+    s3: ["a conclusion that references both sides, gives a clear overall judgement, and qualifies it with a condition"]
+  };
+
+  const stepDesc = stepDescriptions[side][stepNum - 1];
+  const chainContext = chainSoFar.length > 0
+    ? "The chain so far: " + chainSoFar.join(" → ")
+    : "This is the first step.";
+
+  const systemPrompt = `You are an IGCSE Economics tutor coaching a 16-year-old student on chain of reasoning technique for 8-mark questions. 
+
+The question is: "Discuss whether or not an increase in the national minimum wage will benefit the economy."
+
+The student is building ${sideLabel}.
+${chainContext}
+
+The student is attempting step ${stepNum}: ${stepDesc}.
+
+Your role:
+- Evaluate whether their answer correctly captures this step in the chain
+- If correct: confirm clearly, explain briefly WHY this step matters in the chain, keep it encouraging but not over-the-top
+- If partially correct: acknowledge what is right, ask a nudging question to help them improve it — DO NOT give the answer
+- If incorrect or too vague: ask a Socratic question that steers them toward the right thinking — DO NOT give the answer
+- Always coach without revealing the model answer — make them work for it
+- Keep responses concise (3-5 sentences max)
+- Use Economics terminology naturally
+- Be warm but direct — you are a good teacher, not a cheerleader
+
+Respond with JSON only, no markdown:
+{"verdict": "correct" | "partial" | "incorrect", "message": "your coaching message", "shortStep": "3-5 word summary of this step for the chain display (only if correct or partial-accepted)"}`;
+
+  const response = await fetch("/.netlify/functions/tutor", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    side,
+    stepNum,
+    userAnswer,
+    chainSoFar
+  })
+});
+
+const result = await response.json();
+return result;
+]
+    })
+  });
+
+  const data = await response.json();
+  const text = data.content.map(b => b.text || "").join("").replace(/```json|```/g, "").trim();
+  return JSON.parse(text);
+}
+
+// ── Submit a step ──────────────────────────────────────────────────────────
+async function submitStep(side, stepNum) {
+  const inputEl = document.getElementById(`input_${side}_${stepNum}`);
+  const tutorEl = document.getElementById(`tutor_${side}_${stepNum}`);
+  const tutorLabel = document.getElementById(`tutorLabel_${side}_${stepNum}`);
+  const tutorBody = document.getElementById(`tutorBody_${side}_${stepNum}`);
+  const nextBtn = document.getElementById(`next_${side}_${stepNum}`);
+  const attemptsEl = document.getElementById(`attempts_${side}_${stepNum}`);
+  const submitBtn = inputEl.closest('.input-row').querySelector('.submit-btn');
+
+  const answer = inputEl.value.trim();
+  if (!answer) return;
+
+  const key = `${side}_${stepNum}`;
+  state.attempts[key] = (state.attempts[key] || 0) + 1;
+
+  // Show thinking
+  tutorEl.className = "tutor-panel thinking visible";
+  tutorLabel.textContent = "Thinking...";
+  tutorBody.textContent = "";
+  nextBtn.classList.remove("visible");
+  submitBtn.disabled = true;
+
+  try {
+    const chainSoFar = side === "s1" ? state.chain1
+                     : side === "s2" ? state.chain2 : [];
+    const result = await callTutor(side, stepNum, answer, chainSoFar);
+
+    tutorBody.textContent = result.message;
+
+    if (result.verdict === "correct") {
+      tutorEl.className = "tutor-panel feedback-good visible";
+      tutorLabel.textContent = "✓ Good — step accepted";
+
+      // Add to chain
+      const shortStep = result.shortStep || answer.substring(0, 40);
+      if (side === "s1") { state.chain1.push(shortStep); renderChain(1, state.chain1, CHAIN1_START); }
+      if (side === "s2") { state.chain2.push(shortStep); renderChain(2, state.chain2, CHAIN2_START); }
+
+      state.stepsComplete++;
+      updateProgress();
+      attemptsEl.textContent = "";
+      inputEl.disabled = true;
+      submitBtn.disabled = true;
+      nextBtn.classList.add("visible");
+
+    } else if (result.verdict === "partial") {
+      tutorEl.className = "tutor-panel feedback-try visible";
+      tutorLabel.textContent = "↻ Close — read the coaching and try again";
+      submitBtn.disabled = false;
+      attemptsEl.textContent = `Attempt ${state.attempts[key]}`;
+
+    } else {
+      tutorEl.className = "tutor-panel feedback-no visible";
+      tutorLabel.textContent = "✗ Not quite — read the hint and try again";
+      submitBtn.disabled = false;
+      attemptsEl.textContent = `Attempt ${state.attempts[key]}`;
+    }
+
+  } catch(e) {
+    tutorEl.className = "tutor-panel feedback-no visible";
+    tutorLabel.textContent = "Error";
+    tutorBody.textContent = "Something went wrong. Please try again.";
+    submitBtn.disabled = false;
+  }
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function goNext(side, stepNum) {
+  document.getElementById(`s${side.slice(1)}_step${stepNum}`).style.display = "none";
+  const next = document.getElementById(`s${side.slice(1)}_step${stepNum + 1}`);
+  if (next) {
+    next.style.display = "block";
+    next.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+// Special goNext for phase-numbered steps
+function goNextStep(phaseId, stepNum) {
+  document.getElementById(`${phaseId}_step${stepNum}`).style.display = "none";
+  const next = document.getElementById(`${phaseId}_step${stepNum + 1}`);
+  if (next) {
+    next.style.display = "block";
+    next.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function startPhase2() {
+  // Complete chain 1 display
+  renderCompletedChain(1, state.chain1, CHAIN1_START);
+  document.getElementById("chain1Visual").style.display = "none";
+  document.getElementById("s1_step4").style.display = "none";
+
+  // Show phase 2
+  document.getElementById("phase2").style.display = "block";
+  document.getElementById("tab2").classList.add("active");
+  document.getElementById("tab1").classList.remove("active");
+  document.getElementById("tab1").classList.add("done");
+  document.getElementById("phase2").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function startPhase3() {
+  // Complete chain 2 display
+  renderCompletedChain(2, state.chain2, CHAIN2_START);
+  document.getElementById("chain2Visual").style.display = "none";
+  document.getElementById("s2_step4").style.display = "none";
+
+  document.getElementById("phase3").style.display = "block";
+  document.getElementById("tab3").classList.add("active");
+  document.getElementById("tab2").classList.remove("active");
+  document.getElementById("tab2").classList.add("done");
+  document.getElementById("phase3").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function showFinal() {
+  document.getElementById("s3_step1").style.display = "none";
+  document.getElementById("tab3").classList.add("done");
+  document.getElementById("finalSummary").classList.add("visible");
+  document.getElementById("finalSummary").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// Override goNext to handle side string properly
+function goNext(side, stepNum) {
+  const sideNum = side === "s1" ? "1" : side === "s2" ? "2" : "3";
+  document.getElementById(`s${sideNum}_step${stepNum}`).style.display = "none";
+  const nextEl = document.getElementById(`s${sideNum}_step${stepNum + 1}`);
+  if (nextEl) {
+    nextEl.style.display = "block";
+    nextEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+// Init
+updateProgress();
+</script>
+</body>
+</html>
